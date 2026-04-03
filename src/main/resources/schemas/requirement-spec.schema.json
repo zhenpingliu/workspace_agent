@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["id", "schemaVersion", "traceContext", "title", "businessGoal", "priority"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "schemaVersion": {"type": "string", "minLength": 1},
+    "traceContext": {
+      "type": "object",
+      "required": ["requirementId", "traceId", "createdAt"],
+      "properties": {
+        "requirementId": {"type": "string", "minLength": 1},
+        "traceId": {"type": "string", "minLength": 1},
+        "createdAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "title": {"type": "string", "minLength": 1},
+    "businessGoal": {"type": "string", "minLength": 1},
+    "priority": {"type": "string", "enum": ["LOW", "MEDIUM", "HIGH"]}
+  }
+}

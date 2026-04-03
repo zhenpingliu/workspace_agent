@@ -1,0 +1,21 @@
+# Build outputs
+/target/
+/build/
+
+# IDE and tooling
+/.vscode/
+/.metals/
+/.idea/
+*.iml
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Logs and temp
+*.log
+*.tmp
+
+# Local env
+.env
+.env.*

@@ -1,0 +1,79 @@
+stages:
+  - test
+  - build
+  - deploy_dev
+  - deploy_sit
+  - deploy_prod
+
+variables:
+  MAVEN_CLI_OPTS: "-q -DskipTests=false"
+  IMAGE_TAG: "$CI_COMMIT_SHORT_SHA"
+  APP_IMAGE: "$CI_REGISTRY_IMAGE:$IMAGE_TAG"
+  DEPLOY_DIR: "/opt/agent-poc"
+
+cache:
+  paths:
+    - .m2/repository
+
+test:
+  stage: test
+  image: maven:3.9.9-eclipse-temurin-17
+  script:
+    - mvn $MAVEN_CLI_OPTS test
+  artifacts:
+    when: always
+    paths:
+      - target/surefire-reports/
+
+build_image:
+  stage: build
+  image: docker:27.3.1
+  services:
+    - docker:27.3.1-dind
+  variables:
+    DOCKER_HOST: tcp://docker:2375
+    DOCKER_TLS_CERTDIR: ""
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login "$CI_REGISTRY" -u "$CI_REGISTRY_USER" --password-stdin
+  script:
+    - docker build -t "$APP_IMAGE" .
+    - docker push "$APP_IMAGE"
+    - echo "APP_IMAGE=$APP_IMAGE" > image.env
+  artifacts:
+    reports:
+      dotenv: image.env
+
+.deploy_template:
+  image: alpine:3.20
+  before_script:
+    - apk add --no-cache openssh-client bash
+    - mkdir -p ~/.ssh
+    - echo "$DEPLOY_SSH_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan -H "$DEPLOY_HOST" >> ~/.ssh/known_hosts
+
+  script:
+    - scp deploy/docker-compose.yml "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/docker-compose.yml"
+    - scp deploy/scripts/deploy.sh "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/deploy.sh"
+    - scp deploy/scripts/rollback.sh "$DEPLOY_USER@$DEPLOY_HOST:$DEPLOY_DIR/rollback.sh"
+    - ssh "$DEPLOY_USER@$DEPLOY_HOST" "chmod +x $DEPLOY_DIR/deploy.sh $DEPLOY_DIR/rollback.sh && APP_IMAGE=$APP_IMAGE DEPLOY_DIR=$DEPLOY_DIR bash $DEPLOY_DIR/deploy.sh"
+
+deploy_dev:
+  stage: deploy_dev
+  extends: .deploy_template
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+
+deploy_sit:
+  stage: deploy_sit
+  extends: .deploy_template
+  when: manual
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "main"'
+
+deploy_prod:
+  stage: deploy_prod
+  extends: .deploy_template
+  when: manual
+  rules:
+    - if: '$CI_COMMIT_TAG'

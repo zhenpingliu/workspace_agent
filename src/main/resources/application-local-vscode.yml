@@ -1,0 +1,13 @@
+channel:
+  type: INMEMORY
+
+coding-agent:
+  mode: VSCODE_COMMAND
+  workspace-path: D:/autocodeworkspace
+  # 示例: 调用你本地脚本，让脚本内部用 VS Code/Copilot 自动改码
+  # 该脚本可读取环境变量:
+  # AGENT_REQUEST_ID, AGENT_TRACE_ID, AGENT_ORIGINAL_TASK, AGENT_ARCH_OUTPUT
+  command: powershell -NoProfile -ExecutionPolicy Bypass -File scripts/vscode-coding-bridge.ps1
+  command-timeout-seconds: 300
+  verify-command: mvn -q -DskipTests compile
+  verify-timeout-seconds: 240

@@ -1,0 +1,23 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "required": ["id", "schemaVersion", "traceContext", "reportId", "changeId", "unit", "integration", "status"],
+  "properties": {
+    "id": {"type": "string", "minLength": 1},
+    "schemaVersion": {"type": "string", "minLength": 1},
+    "traceContext": {
+      "type": "object",
+      "required": ["requirementId", "traceId", "createdAt"],
+      "properties": {
+        "requirementId": {"type": "string", "minLength": 1},
+        "traceId": {"type": "string", "minLength": 1},
+        "createdAt": {"type": "string", "format": "date-time"}
+      }
+    },
+    "reportId": {"type": "string", "minLength": 1},
+    "changeId": {"type": "string", "minLength": 1},
+    "unit": {"type": "object"},
+    "integration": {"type": "object"},
+    "status": {"type": "string", "enum": ["PASS", "FAIL", "BLOCKED"]}
+  }
+}

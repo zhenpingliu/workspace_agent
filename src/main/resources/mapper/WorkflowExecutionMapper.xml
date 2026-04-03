@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.example.agentpoc.repository.mapper.WorkflowExecutionMapper">
+
+    <resultMap id="WorkflowExecutionEntityMap" type="com.example.agentpoc.repository.entity.WorkflowExecutionEntity">
+        <id property="requestId" column="request_id"/>
+        <result property="requestKey" column="request_key"/>
+        <result property="traceId" column="trace_id"/>
+        <result property="status" column="status"/>
+        <result property="currentStage" column="current_stage"/>
+        <result property="failureReason" column="failure_reason"/>
+        <result property="approvalDeadline" column="approval_deadline"/>
+        <result property="resultPayload" column="result_payload"/>
+        <result property="createdAt" column="created_at"/>
+        <result property="startedAt" column="started_at"/>
+        <result property="endedAt" column="ended_at"/>
+        <result property="updatedAt" column="updated_at"/>
+        <result property="version" column="version"/>
+    </resultMap>
+
+    <insert id="insert" parameterType="com.example.agentpoc.repository.entity.WorkflowExecutionEntity">
+        INSERT INTO wf_execution (
+            request_id,
+            request_key,
+            trace_id,
+            status,
+            current_stage,
+            failure_reason,
+            approval_deadline,
+            result_payload,
+            created_at,
+            started_at,
+            ended_at,
+            updated_at,
+            version
+        ) VALUES (
+            #{requestId},
+            #{requestKey},
+            #{traceId},
+            #{status},
+            #{currentStage},
+            #{failureReason},
+            #{approvalDeadline},
+            #{resultPayload},
+            #{createdAt},
+            #{startedAt},
+            #{endedAt},
+            #{updatedAt},
+            #{version}
+        )
+    </insert>
+
+    <select id="findByRequestId" resultMap="WorkflowExecutionEntityMap">
+        SELECT *
+        FROM wf_execution
+        WHERE request_id = #{requestId}
+    </select>
+
+    <select id="findByRequestKey" resultMap="WorkflowExecutionEntityMap">
+        SELECT *
+        FROM wf_execution
+        WHERE request_key = #{requestKey}
+    </select>
+
+    <update id="updateStatusWithVersion" parameterType="com.example.agentpoc.repository.entity.WorkflowExecutionEntity">
+        UPDATE wf_execution
+        SET status = #{status},
+            current_stage = #{currentStage},
+            failure_reason = #{failureReason},
+            approval_deadline = #{approvalDeadline},
+            ended_at = #{endedAt},
+            updated_at = #{updatedAt},
+            version = version + 1
+        WHERE request_id = #{requestId}
+          AND version = #{version}
+    </update>
+
+    <update id="updateResultPayload">
+        UPDATE wf_execution
+        SET result_payload = #{resultPayload},
+            updated_at = #{updatedAt}
+        WHERE request_id = #{requestId}
+    </update>
+
+    <select id="listByStatuses" resultMap="WorkflowExecutionEntityMap">
+        SELECT *
+        FROM wf_execution
+        WHERE status IN
+        <foreach collection="statuses" item="status" open="(" separator="," close=")">
+            #{status}
+        </foreach>
+        ORDER BY updated_at ASC
+        LIMIT #{limit}
+    </select>
+
+    <select id="listRecent" resultMap="WorkflowExecutionEntityMap">
+        SELECT *
+        FROM wf_execution
+        ORDER BY updated_at DESC
+        LIMIT #{limit}
+    </select>
+
+</mapper>

@@ -1,0 +1,14 @@
+{
+  "suiteName": "factory-regression-suite",
+  "generatedBy": "QA_AGENT",
+  "testCases": [
+    {
+      "id": "TC-UNIT-1",
+      "name": "核心服务单测",
+      "type": "UNIT",
+      "priority": "P1",
+      "expectedOutcome": "All unit assertions pass",
+      "tags": ["unit", "smoke"]
+    }
+  ]
+}

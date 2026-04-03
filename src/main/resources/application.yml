@@ -1,0 +1,106 @@
+server:
+  port: 8080
+  tomcat:
+    uri-encoding: UTF-8
+  servlet:
+    encoding:
+      charset: UTF-8
+      enabled: true
+      force: true
+
+spring:
+  datasource:
+    url: jdbc:mysql://10.100.93.69:3306/agentpoc?useUnicode=true&characterEncoding=UTF-8&connectionCollation=utf8mb4_unicode_ci&serverTimezone=Asia/Shanghai&useSSL=false&allowPublicKeyRetrieval=true
+    username: root
+    password: ${MYSQL_PASSWORD:123456}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+  flyway:
+    enabled: ${FLYWAY_ENABLED:false}
+    locations: classpath:db/migration
+
+mybatis:
+  mapper-locations: classpath*:mapper/*.xml
+  type-aliases-package: com.example.agentpoc.repository.entity
+
+llm:
+  base-url: http://127.0.0.1:3030/v1/chat/completions
+  model: gpt-4o
+  api-key: ${OPENAI_API_KEY:sk-default}
+  connect-timeout-ms: 5000
+  read-timeout-ms: 30000
+
+workflow:
+  require-approval-before-deploy: false
+  approval-timeout-seconds: 300
+  async:
+    core-pool-size: ${WORKFLOW_ASYNC_CORE_POOL_SIZE:4}
+    max-pool-size: ${WORKFLOW_ASYNC_MAX_POOL_SIZE:8}
+    queue-capacity: ${WORKFLOW_ASYNC_QUEUE_CAPACITY:200}
+    thread-name-prefix: ${WORKFLOW_ASYNC_THREAD_NAME_PREFIX:workflow-async-}
+  persistence:
+    enabled: ${WORKFLOW_PERSISTENCE_ENABLED:true}
+    recover-on-startup: ${WORKFLOW_PERSISTENCE_RECOVER_ON_STARTUP:true}
+
+channel:
+  type: INMEMORY
+  http:
+    base-url: http://127.0.0.1:8080
+    connect-timeout-ms: 3000
+    read-timeout-ms: 15000
+
+coding-agent:
+  mode: LLM
+  workspace-path: ${CODING_AGENT_WORKSPACE_PATH:.}
+  command: ${CODING_AGENT_COMMAND:}
+  command-timeout-seconds: ${CODING_AGENT_COMMAND_TIMEOUT_SECONDS:180}
+  verify-command: ${CODING_AGENT_VERIFY_COMMAND:mvn -q -DskipTests compile}
+  verify-timeout-seconds: ${CODING_AGENT_VERIFY_TIMEOUT_SECONDS:180}
+
+gatekeeper:
+  enabled: true
+  audit-enabled: true
+  rules:
+    - id: qa-required
+      enabled: true
+      blocking: true
+      type: QA_MUST_EXIST
+      message: QA output is required
+      suggestion: ensure QA agent output is generated
+    - id: no-failure-keywords
+      enabled: true
+      blocking: true
+      type: QA_NO_FAILURE_KEYWORDS
+      keywords: ["失败", "failed", "error"]
+      message: failure keyword detected
+      suggestion: fix failed test cases and rerun validation
+    - id: no-high-risk-keywords
+      enabled: true
+      blocking: true
+      type: QA_NO_HIGH_RISK_KEYWORDS
+      keywords: ["high risk", "critical", "高风险"]
+      message: high risk keyword detected
+      suggestion: reduce risk before deploy
+    - id: min-coverage
+      enabled: false
+      blocking: true
+      type: MIN_TEST_COVERAGE
+      threshold: 70
+      message: coverage below threshold
+      suggestion: increase test coverage to meet threshold
+    - id: contract-must-pass
+      enabled: true
+      blocking: true
+      type: CONTRACT_MUST_PASS
+      message: contract checks failed
+      suggestion: fix contract compatibility issues before deploy
+    - id: regression-must-pass
+      enabled: true
+      blocking: true
+      type: REGRESSION_MUST_PASS
+      message: regression checks failed
+      suggestion: ensure regression suite is selected and passing
+
+logging:
+  level:
+    root: INFO
+    "[com.example.agentpoc]": INFO

@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Agent Workflow Console</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div class="bg-orb orb-a" aria-hidden="true"></div>
+  <div class="bg-orb orb-b" aria-hidden="true"></div>
+
+  <main class="layout">
+    <section class="panel panel-submit">
+      <div class="panel-header">
+        <p class="eyebrow">Agent PoC</p>
+        <h1>Workflow Console</h1>
+        <p class="subtitle">提交任务并实时追踪异步执行状态。</p>
+      </div>
+
+      <form id="task-form" class="task-form">
+        <div class="task-row">
+          <label for="task-input">Task</label>
+          <button id="polish-btn" type="button" class="ghost-btn polish-btn">一键润色</button>
+        </div>
+        <textarea id="task-input" name="task" rows="6" placeholder="例如：请对订单延迟异常做根因分析并输出修复建议" required></textarea>
+
+        <label for="request-key-input">Request Key (可选，用于幂等)</label>
+        <input id="request-key-input" name="requestKey" type="text" placeholder="例如：order-delay-20260403-001">
+
+        <button id="submit-btn" type="submit">提交异步任务</button>
+      </form>
+
+      <div id="flash" class="flash" role="status" aria-live="polite"></div>
+    </section>
+
+    <section class="panel panel-board">
+      <div class="board-header">
+        <h2>项目列表</h2>
+        <div class="meta">
+          <span id="task-count">0 个任务</span>
+          <button id="reload-btn" type="button" class="ghost-btn">刷新列表</button>
+          <button id="export-btn" type="button" class="ghost-btn">导出 JSON</button>
+          <label for="import-input" class="ghost-btn import-label">导入 JSON</label>
+          <input id="import-input" type="file" accept="application/json" hidden>
+          <button id="clear-btn" type="button" class="ghost-btn">清空本地记录</button>
+        </div>
+      </div>
+
+      <div class="board-toolbar">
+        <input id="search-input" type="text" placeholder="搜索 task / requestId / stage">
+        <select id="status-filter">
+          <option value="ALL">全部状态</option>
+          <option value="PENDING">PENDING</option>
+          <option value="RUNNING">RUNNING</option>
+          <option value="WAITING_APPROVAL">WAITING_APPROVAL</option>
+          <option value="COMPLETED">COMPLETED</option>
+          <option value="FAILED">FAILED</option>
+        </select>
+      </div>
+
+      <div id="task-list" class="task-list" aria-live="polite"></div>
+    </section>
+  </main>
+
+  <aside id="result-drawer" class="drawer" aria-hidden="true">
+    <div class="drawer-head">
+      <h3>任务结果</h3>
+      <div class="drawer-actions">
+        <button id="refresh-status-btn" type="button" class="ghost-btn">刷新状态</button>
+        <button id="refresh-result-btn" type="button" class="ghost-btn">刷新结果</button>
+        <button id="copy-result-btn" type="button" class="ghost-btn">复制结果</button>
+        <button id="drawer-close" type="button" class="ghost-btn">关闭</button>
+      </div>
+    </div>
+    <div class="drawer-meta" id="drawer-meta"></div>
+    <article id="drawer-result" class="drawer-result"></article>
+    <section id="drawer-audit" class="drawer-audit"></section>
+    <section id="drawer-timeline" class="drawer-timeline"></section>
+  </aside>
+
+  <section id="import-modal" class="modal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="import-modal-title">
+      <h3 id="import-modal-title">导入预检</h3>
+      <p id="import-summary" class="modal-summary"></p>
+      <div id="import-preview" class="import-preview"></div>
+      <div class="modal-actions">
+        <button id="import-cancel-btn" type="button" class="ghost-btn">取消</button>
+        <button id="import-confirm-btn" type="button">确认导入</button>
+      </div>
+    </div>
+  </section>
+
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,11 @@
+{
+    "id":  "SAMPLE-TC-9",
+    "name":  "regression-sample-9",
+    "type":  "REGRESSION",
+    "priority":  "P2",
+    "expectedOutcome":  "No regression for sample 9",
+    "tags":  [
+                 "regression",
+                 "sample"
+             ]
+}

@@ -1,0 +1,7 @@
+target/test-classes
+src/test
+.metals
+.vscode
+.git
+.gitignore
+req.json

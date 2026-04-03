@@ -1,0 +1,39 @@
+{
+  "groups": [
+    {
+      "name": "llm",
+      "type": "com.example.agentpoc.config.LlmProperties",
+      "sourceType": "com.example.agentpoc.config.LlmProperties"
+    }
+  ],
+  "properties": [
+    {
+      "name": "llm.api-key",
+      "type": "java.lang.String",
+      "sourceType": "com.example.agentpoc.config.LlmProperties"
+    },
+    {
+      "name": "llm.base-url",
+      "type": "java.lang.String",
+      "sourceType": "com.example.agentpoc.config.LlmProperties"
+    },
+    {
+      "name": "llm.connect-timeout-ms",
+      "type": "java.lang.Integer",
+      "sourceType": "com.example.agentpoc.config.LlmProperties",
+      "defaultValue": 5000
+    },
+    {
+      "name": "llm.model",
+      "type": "java.lang.String",
+      "sourceType": "com.example.agentpoc.config.LlmProperties"
+    },
+    {
+      "name": "llm.read-timeout-ms",
+      "type": "java.lang.Integer",
+      "sourceType": "com.example.agentpoc.config.LlmProperties",
+      "defaultValue": 30000
+    }
+  ],
+  "hints": []
+}
